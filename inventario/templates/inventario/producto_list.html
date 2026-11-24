@@ -1,0 +1,64 @@
+{% extends 'inventario/base.html' %}
+{% block content %}
+<h2 class="mb-4">Catálogo de Productos</h2>
+
+<!-- Formulario de Búsqueda GET -->
+<form method="get" class="input-group mb-4">
+    <input type="text" name="q" class="form-control" placeholder="Buscar por Nombre, Código de Barras o Categoría..." value="{{ request.GET.q }}">
+    <button class="btn btn-primary" type="submit">Buscar</button>
+    {% if request.GET.q %}
+        <a href="{% url 'producto_list' %}" class="btn btn-outline-secondary">Limpiar Búsqueda</a>
+    {% endif %}
+</form>
+
+<!-- Listado en Cards de Bootstrap -->
+<div class="row">
+    {% for producto in productos %}
+        <div class="col-md-4 mb-3">
+            <div class="card h-100 shadow-sm">
+                {% if producto.imagen %}
+                    <img src="{{ producto.imagen.url }}" class="card-img-top" alt="{{ producto.nombre }}" style="height: 200px; object-fit: cover;">
+                {% else %}
+                    <img src="https://via.placeholder.com/300x200?text=Sin+Imagen" class="card-img-top" alt="Sin imagen">
+                {% endif %}
+                <div class="card-body">
+                    <h5 class="card-title">{{ producto.nombre }}</h5>
+                    <h6 class="card-subtitle mb-2 text-muted">Categoría: {{ producto.categoria.nombre }}</h6>
+                    <p class="card-text mb-1"><strong>Precio:</strong> ${{ producto.precio }}</p>
+                    <p class="card-text mb-1"><strong>Stock:</strong> {{ producto.stock }} unidades</p>
+                    <p class="card-text"><small class="text-muted">Código: {{ producto.codigo_barras }}</small></p>
+                    {% if user.is_authenticated %}
+                        <div class="d-flex justify-content-between mt-3">
+                            <a href="{% url 'producto_update' producto.pk %}" class="btn btn-warning btn-sm">Editar</a>
+                            <a href="{% url 'producto_delete' producto.pk %}" class="btn btn-danger btn-sm">Eliminar</a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <p class="text-muted">No se encontraron productos.</p>
+    {% endfor %}
+</div>
+
+<!-- Paginación Limpia (mantiene el parámetro ?q=...) -->
+{% if is_paginated %}
+    <nav class="mt-4">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}">Anterior</a>
+                </li>
+            {% endif %}
+
+            <li class="page-item disabled"><span class="page-link">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span></li>
+
+            {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}">Siguiente</a>
+                </li>
+            {% endif %}
+        </ul>
+    </nav>
+{% endif %}
+{% endblock %}
