@@ -5,6 +5,7 @@ from django.urls import reverse_lazy
 from django.db.models import Q
 from .models import Producto, Cliente
 
+
 class ProductoListView(ListView):
     model = Producto
     template_name = 'inventario/producto_list.html'
@@ -22,19 +23,22 @@ class ProductoListView(ListView):
             )
         return queryset
 
+
 class ProductoCreateView(LoginRequiredMixin, SuccessMessageMixin, CreateView):
     model = Producto
-    fields = ['nombre', 'categoria', 'precio', 'stock', 'codigo_barras']
+    fields = ['nombre', 'categoria', 'precio', 'stock', 'codigo_barras', 'imagen']
     template_name = 'inventario/producto_form.html'
     success_url = reverse_lazy('producto_list')
     success_message = "¡Producto %(nombre)s registrado correctamente!"
 
+
 class ProductoUpdateView(LoginRequiredMixin, SuccessMessageMixin, UpdateView):
     model = Producto
-    fields = ['nombre', 'categoria', 'precio', 'stock', 'codigo_barras']
+    fields = ['nombre', 'categoria', 'precio', 'stock', 'codigo_barras', 'imagen']
     template_name = 'inventario/producto_form.html'
     success_url = reverse_lazy('producto_list')
     success_message = "¡Precios/Stock de %(nombre)s actualizados!"
+
 
 class ProductoDeleteView(LoginRequiredMixin, DeleteView):
     model = Producto
